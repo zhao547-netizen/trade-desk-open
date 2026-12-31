@@ -1,0 +1,11 @@
+import { st, boot, loadMacro, regime, toISO, rules } from './store.js'; import { DEMO } from './config.js'; import { $, $$, score, pct, toast } from './ui.js';
+import * as chart from './views/chart.js'; import * as position from './views/position.js'; import * as paper from './views/paper.js'; import * as backtest from './views/backtest.js'; import * as macro from './views/macro.js'; import * as settings from './views/settings.js';
+const V = { chart, position, paper, backtest, macro, options: settings }; let now;
+function route() { const k = V[location.hash.slice(1)] ? location.hash.slice(1) : 'chart'; if (now) V[now].destroy?.(); now = k; $$('nav a').forEach((a) => (a.hash === '#' + k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const m = $('main'); m.className = 'v-' + k; m.innerHTML = '<div></div>'; V[k].render(m.firstChild); scrollTo(0, 0); }
+function chip() { const c = $('#mchip'); if (!st.macro) { c.innerHTML = 'Macro score unavailable'; return; } const r = regime(); c.className = 'chip r-' + r.key; c.innerHTML = `<b>${score(st.macro.total)}</b> ${r.name} <span>${r.pause ? 'no new positions' : `max invested ${pct(Math.min(r.key === 'neutral' ? rules().neutralCap : r.cap, 1 - rules().minCash), 0)}`}</span>`; c.title = `${toISO(st.macro.day)} close`; }
+addEventListener('hashchange', route); addEventListener('macro', chip); matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => now === 'chart' && chart.retheme()); new MutationObserver(() => now === 'chart' && chart.retheme()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+export const ready = (async () => {
+  try { await boot(); } catch (e) { $('main').innerHTML = '<p class="empty bad"></p>'; $('main p').textContent = 'Could not load settings: ' + e.message; return; }
+  document.documentElement.classList.toggle('redup', !!st.set.redUp); if (DEMO) $('#demo').hidden = false;
+  const m = loadMacro().then(chip, (e) => { chip(); toast('Macro score unavailable: ' + e.message, true); }); if (location.hash !== '#chart' && location.hash) await m; route(); await m; if (now === 'chart' && st.macro) dispatchEvent(new Event('macro'));
+})();
