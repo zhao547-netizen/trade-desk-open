@@ -1,0 +1,7 @@
+node_modules
+.dev.vars
+.env
+.wrangler
+# market data is for your own use only, do not commit it
+public/data
+raw
