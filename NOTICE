@@ -1,0 +1,7 @@
+This project includes TradingView Lightweight Charts(TM) 5.4.0
+(public/vendor/lightweight-charts.mjs), Apache License 2.0.
+Copyright (c) TradingView, Inc. https://www.tradingview.com/
+License text: public/vendor/LICENSE-lightweight-charts.txt
+
+The TradingView logo shown on charts is kept as the library's attribution.
+This project is not affiliated with or endorsed by TradingView.

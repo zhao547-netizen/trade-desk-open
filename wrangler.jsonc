@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "trade-desk",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  // every request, page files included, passes the login check first
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
+  "d1_databases": [{ "binding": "DB", "database_name": "trade-desk" }],
+  // Tuesday to Saturday 01:10 UTC, after the US close and the evening FRED update
+  "triggers": { "crons": ["10 1 * * 2-6"] }
+}
